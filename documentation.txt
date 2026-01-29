@@ -1,0 +1,43 @@
+- a fullstack app which uses django for a rest API back-end with jwt authentication and react and react native for the front-end
+- the business requirements of the app are as follows:
+    > the app shall be available online and can be accessed through a web browser or mobile app by anybody who creates a user account 
+    > school admins shall create a user account for themselves and a school account and profile for their school
+    > school names and country shall be unique for every school. this is to make sure that no school uses two separate accounts
+    > where a school is able to bypass the one-school-one-account rule, by accidentally using or taking advantage of typos, the school shall find out sooner or later that all their data will not be in one place.
+    > when a school is registered, a unique url is given, example, www.egrader.com/greaterhope.
+    > for premium users, a special domain name is given
+    > school admins shall upload the data of their students into the database of the app
+    > school admins shall register teachers and non-teachers
+    > teachers and non-teachers may join their school's account by searching for their school and tapping on request to join
+    > school admins shall accept or reject users who have requested to join
+    > school admins shall register and update a new school session every time one begins. a school session is unique for every school school and it inlcudes the start date, end date, number of holidays
+    > parents shall join by clicking a unique link sent to them via sms or email. nobody else shall be able to use that same link, because they will be asked to verify their phone phone number or email address
+    > parents shall be able to upload or update the passport picture of their children
+    > parents shall be able to view and update the profile of their children
+    > parents shall be able to view the recorded scores of their children
+    > teachers shall be able to register and record the scores of their students' tests, class work, homework and project works
+    > teachers shall be able to select which scores should be included on the report cards of their students and by what percentage
+    > teachers shall be able to create quizzes by typing multiple-choice questions for any given class
+    > admins shall be able to register and update grading schemes and remarks
+    > teachers shall be able to record and update the remarks given on their students general performance, attitude to work, character and conduct and special interests
+    > teachers shall be able to record the class attendance of their students either daily or per every school session.
+    > alternatively, students may be given a digital id card, which when swiped in a machine will record online the time student entered the school and their departure time
+    > school admins shall be able to print the report cards of students in by class or by individual student
+    > school admins shall be able to issue a command to bulk-email or bulk-whatsapp all report cards to parents in pdf format
+    > the app should have a log of all messages sent to parents including report cards, so that if by accident the admin tries to resend the same message the app will prompt them that the message has already been sent. nevertheless, they should be able to resend it if they are sure the message was not delivered
+    > teachers and headteacher shall be able to log all disciplinary actions taken meted out to students for wrong behaviour
+
+
+    > for premium users (schools)
+        + school admins shall be able to define which means parents shall be able to pay school fees
+            * mobile money account
+            * bank account
+            * bank voucher
+            * cash
+        + school cashier shall be able to update school fees bill for every department or class
+        + the cashier or school fees accounts clerk shall be able to assign a school fees bill to every student and this bill shall include arrears of school fees from previous term.
+        + school cashier shall be able to record school fees payment and issue receipt reflecting school fees balance
+        + parents shall be able to view school fees account balance of their children
+        + parents shall be able to make school fees payment online and receive receipt of their payment indicating their school fees balance
+    
+

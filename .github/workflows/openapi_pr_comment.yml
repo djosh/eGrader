@@ -1,0 +1,93 @@
+name: Comment on PR when OpenAPI changes
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  comment-on-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate new OpenAPI JSON
+        run: |
+          python manage.py spectacular --file docs/openapi_new.json
+
+      - name: Create diff
+        id: make_diff
+        run: |
+          git --no-pager diff --no-index docs/openapi.json docs/openapi_new.json > schema.diff || true
+          if [ -s schema.diff ]; then
+            echo "diff<<EOF" >> $GITHUB_OUTPUT
+            cat schema.diff >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          else
+            echo "diff<<EOF" >> $GITHUB_OUTPUT
+            echo "" >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Summarize path changes
+        id: path_summary
+        run: |
+          python - <<'PY'
+import json
+old = json.load(open('docs/openapi.json'))
+new = json.load(open('docs/openapi_new.json'))
+old_paths = set(old.get('paths', {}).keys())
+new_paths = set(new.get('paths', {}).keys())
+added = sorted(new_paths - old_paths)
+removed = sorted(old_paths - new_paths)
+summary_lines = []
+if added:
+    summary_lines.append('Added paths:')
+    summary_lines += ['- '+p for p in added]
+if removed:
+    summary_lines.append('Removed paths:')
+    summary_lines += ['- '+p for p in removed]
+if not summary_lines:
+    summary = 'No path-level changes.'
+else:
+    summary = '\n'.join(summary_lines)
+counts = f"Added: {len(added)}, Removed: {len(removed)}"
+# write outputs to GITHUB_OUTPUT
+print(f"summary<<EOF\n{summary}\nEOF")
+print(f"counts<<EOF\n{counts}\nEOF")
+PY
+          if [ -f "$GITHUB_OUTPUT" ] || [ -n "$GITHUB_OUTPUT" ]; then
+            # the python step already printed to stdout in GitHub Actions output format
+            true
+          fi
+
+      - name: Comment on PR with summary and diff
+        if: steps.make_diff.outputs.diff != ''
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          issue-number: ${{ github.event.pull_request.number }}
+          body: |
+            **OpenAPI schema changed**
+
+            **Summary:**
+            ${{ steps.path_summary.outputs.summary }}
+
+            **Counts:**
+            ${{ steps.path_summary.outputs.counts }}
+
+            ```diff
+            ${{ steps.make_diff.outputs.diff }}
+            ```

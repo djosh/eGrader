@@ -1,0 +1,10 @@
+Django>=4.2
+djangorestframework
+djangorestframework-simplejwt
+Pillow
+psycopg2-binary
+celery[redis]
+redis
+WeasyPrint
+python-dotenv
+drf-spectacular

@@ -1,0 +1,10 @@
+High-level ER notes:
+- School 1---* Users
+- School 1---* Students
+- Student *---* User (parents)
+- School 1---* SchoolSession
+- Student 1---* Enrollment (Classroom+Session)
+- Assessment *---* Score
+- FeeBill 1---* Payment
+- MessageLog references School, Parent, Attachment
+- JoinRequest links User and School

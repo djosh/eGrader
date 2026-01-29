@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Copilot <copilot@example.com>
+Date: Thu, 29 Jan 2026 00:00:00 +0000
+Subject: [PATCH] Add CI workflow to generate and commit OpenAPI schema
+
+---
+ .github/workflows/generate_openapi.yml | 36 ++++++++++++++++++++++++++++++
+ 1 file changed, 36 insertions(+)
+ create mode 100644 .github/workflows/generate_openapi.yml
+
+diff --git a/.github/workflows/generate_openapi.yml b/.github/workflows/generate_openapi.yml
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/.github/workflows/generate_openapi.yml
+@@
++name: Generate OpenAPI schema
++
++on:
++  push:
++    branches: [main]
++  pull_request:
++    branches: [main]
++  workflow_dispatch: {}
++
++jobs:
++  generate:
++    runs-on: ubuntu-latest
++    steps:
++      - name: Checkout
++        uses: actions/checkout@v4
++        with:
++          persist-credentials: true
++
++      - name: Set up Python
++        uses: actions/setup-python@v4
++        with:
++          python-version: "3.11"
++
++      - name: Install dependencies
++        run: |
++          python -m pip install --upgrade pip
++          pip install -r requirements.txt
++
++      - name: Validate OpenAPI schema
++        run: |
++          python manage.py spectacular --check
++
++      - name: Generate OpenAPI JSON
++        run: |
++          python manage.py spectacular --file docs/openapi.json
++
++      - name: Commit OpenAPI JSON
++        uses: EndBug/add-and-commit@v9
++        with:
++          author_name: github-actions
++          author_email: actions@github.com
++          message: "chore(ci): update OpenAPI schema"
++          add: "docs/openapi.json"
++          signoff: false
++
+---
